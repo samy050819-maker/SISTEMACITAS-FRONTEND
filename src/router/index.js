@@ -9,6 +9,7 @@ import AgendasView from '../views/AgendasView.vue'
 import HistoriaClinicaView from '../views/HistoriaClinicaView.vue'
 import FarmaciaView from '../views/FarmaciaView.vue'
 import ReportesView from '../views/ReportesView.vue'
+import DashboardView from '../views/DashboardView.vue'
 import AuditoriaView from '../views/AuditoriaView.vue'
 import AdminUsuariosView from '../views/AdminUsuariosView.vue'
 
@@ -45,6 +46,12 @@ const routes = [
     name: 'farmacia',
     component: FarmaciaView,
     meta: { roles: ['FARMACEUTICO', 'ADMINISTRADOR', 'PACIENTE'] }
+  },
+  {
+    path: '/dashboard',
+    name: 'dashboard',
+    component: DashboardView,
+    meta: { roles: ['ADMINISTRADOR'] }
   },
   {
     path: '/reportes',

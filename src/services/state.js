@@ -46,7 +46,7 @@ export function defaultRouteForRole(rol) {
     case 'RECEPCIONISTA':
       return '/agendar'
     case 'ADMINISTRADOR':
-      return '/reportes'
+      return '/dashboard'
     default:
       return '/login'
   }
