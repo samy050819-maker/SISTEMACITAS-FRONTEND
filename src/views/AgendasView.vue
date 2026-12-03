@@ -252,9 +252,16 @@
               </strong>
             </div>
 
+            <div
+              v-if="duracionMinutos < 90"
+              class="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs text-rose-800 font-medium"
+            >
+              El bloque debe durar al menos 1 hora y 30 minutos (90 min) para poder agendar 1 cita.
+            </div>
+
             <button
               type="submit"
-              :disabled="guardando"
+              :disabled="guardando || duracionMinutos < 90"
               class="w-full py-3 rounded-xl bg-gradient-to-r from-sapphire-700 to-sapphire-600 hover:from-sapphire-800 hover:to-sapphire-700 disabled:opacity-50 text-white font-semibold text-sm shadow-md shadow-sapphire-600/20 transition-all flex items-center justify-center gap-2"
             >
               <Loader2 v-if="guardando" class="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -535,12 +542,15 @@ function aplicarFranja(preset) {
   form.horaFin = preset.fin
 }
 
-const cuposEstimados = computed(() => {
+const duracionMinutos = computed(() => {
   if (!form.horaInicio || !form.horaFin) return 0
   const [h1, m1] = form.horaInicio.split(':').map(Number)
   const [h2, m2] = form.horaFin.split(':').map(Number)
-  const diff = (h2 * 60 + m2) - (h1 * 60 + m1)
-  return diff > 0 ? Math.floor(diff / 90) : 0
+  return (h2 * 60 + m2) - (h1 * 60 + m1)
+})
+
+const cuposEstimados = computed(() => {
+  return duracionMinutos.value >= 90 ? Math.floor(duracionMinutos.value / 90) : 0
 })
 
 const kpis = computed(() => {
@@ -628,6 +638,10 @@ async function cargarAgendas() {
 }
 
 async function crearBloque() {
+  if (duracionMinutos.value < 90) {
+    showAlert('error', 'Horario insuficiente', 'La duración mínima del bloque debe ser de 90 minutos (1 hora y 30 minutos) para completar al menos una cita.')
+    return
+  }
   guardando.value = true
   alert.visible = false
   try {

@@ -8,37 +8,36 @@
           <div class="flex items-center justify-between mb-8">
             <div class="flex items-center gap-3">
               <div class="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-inner">
-                <HeartPulse class="w-6 h-6 text-blue-300" :stroke-width="2.2" aria-hidden="true" />
+                <BrandLogo class="w-7 h-7 text-blue-300" />
               </div>
               <div>
-                <span class="font-heading text-2xl font-bold tracking-tight text-white block leading-tight">MediCitas</span>
+                <span class="font-heading text-2xl font-bold tracking-tight text-white block leading-tight">VitaNexo</span>
                 <span class="text-[10px] font-extrabold tracking-widest text-indigo-300 uppercase block">
-                  Gestión Clínica
+                  Ecosistema Clínico
                 </span>
               </div>
             </div>
 
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-pill text-xs font-medium text-blue-200">
-              <span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse" aria-hidden="true"></span>
-              <span>v2.4 Online</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true"></span>
+              <span>Sistema Activo · v2.4</span>
             </div>
           </div>
 
           <!-- Tech Stack Indicator Pill -->
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-indigo-950/60 border border-indigo-400/30 text-xs text-indigo-200 mb-6 font-mono">
             <Zap class="w-3.5 h-3.5 text-blue-400" :stroke-width="2" aria-hidden="true" />
-            <span>Proyecto PL/SQL + Vue.js &amp; Tailwind</span>
+            <span>Arquitectura Oracle PL/SQL · Vue 3</span>
           </div>
 
           <!-- Value Proposition Headline -->
           <h1 class="font-heading text-3xl xl:text-4xl font-extrabold tracking-tight text-white leading-tight mb-4">
-            Una agenda más humana,<br />
-            una clínica
-            <span class="text-blue-300 underline decoration-indigo-400/50 decoration-wavy decoration-2">más eficiente.</span>
+            Atención médica ágil,<br />
+            coordinación clínica sin pausas.
           </h1>
 
           <p class="text-slate-300 text-sm xl:text-base leading-relaxed max-w-md font-normal mb-8">
-            Centraliza citas médicas, historial clínico digital, recetas y despacho farmacéutico en una experiencia unificada y segura.
+            Integra la programación de consultas, el expediente médico electrónico y la entrega de medicamentos en una sola plataforma confiable.
           </p>
 
           <!-- Bento Mini-Cards: Core Features -->
@@ -48,9 +47,9 @@
                 <Calendar class="w-5 h-5" :stroke-width="2" aria-hidden="true" />
               </div>
               <div>
-                <h2 class="text-sm font-semibold text-white tracking-wide">Citas sin fricción</h2>
+                <h2 class="text-sm font-semibold text-white tracking-wide">Programación inteligente</h2>
                 <p class="text-xs text-slate-300 mt-0.5 leading-snug">
-                  Agenda, reprograma y cancela con disponibilidad en tiempo real y sincronización médica.
+                  Reserva, ajusta o cancela tus turnos médicos consultando horarios disponibles al instante.
                 </p>
               </div>
             </div>
@@ -60,9 +59,9 @@
                 <FileText class="w-5 h-5" :stroke-width="2" aria-hidden="true" />
               </div>
               <div>
-                <h2 class="text-sm font-semibold text-white tracking-wide">Historia clínica completa</h2>
+                <h2 class="text-sm font-semibold text-white tracking-wide">Expediente clínico unificado</h2>
                 <p class="text-xs text-slate-300 mt-0.5 leading-snug">
-                  Consulta, diagnóstico, órdenes de laboratorio y recetas digitales en un solo expediente seguro.
+                  Accede a evoluciones, diagnósticos, exámenes y prescripciones médicas desde un entorno protegido.
                 </p>
               </div>
             </div>
@@ -72,9 +71,9 @@
                 <ShieldCheck class="w-5 h-5" :stroke-width="2" aria-hidden="true" />
               </div>
               <div>
-                <h2 class="text-sm font-semibold text-white tracking-wide">Auditoría transparente</h2>
+                <h2 class="text-sm font-semibold text-white tracking-wide">Control y trazabilidad</h2>
                 <p class="text-xs text-slate-300 mt-0.5 leading-snug">
-                  Trazabilidad inmutable de cada acción con respaldo normativo para el equipo de calidad.
+                  Registro detallado de cada operación clínica y administrativa para garantizar seguridad y cumplimiento.
                 </p>
               </div>
             </div>
@@ -83,10 +82,10 @@
 
         <!-- Left Panel Footer -->
         <div class="relative z-10 pt-8 mt-6 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
-          <span>Universidad del Valle • 2026</span>
+          <span>Universidad del Valle · 2026</span>
           <span class="flex items-center gap-1.5 text-blue-300 font-medium">
             <span class="w-1.5 h-1.5 rounded-full bg-blue-400" aria-hidden="true"></span>
-            Portal Clínico Certificado
+            Entorno Clínico Verificado
           </span>
         </div>
       </section>
@@ -97,24 +96,24 @@
           <!-- Mobile Brand -->
           <div class="flex lg:hidden items-center justify-center gap-3 mb-7">
             <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sapphire-600 to-clinical-600 text-white flex items-center justify-center shadow-sm">
-              <HeartPulse class="w-5 h-5" :stroke-width="2" aria-hidden="true" />
+              <BrandLogo class="w-6 h-6" />
             </div>
             <div>
-              <span class="font-heading text-xl font-bold text-slate-900 block leading-none">MediCitas</span>
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-clinical-600">Gestión Clínica</span>
+              <span class="font-heading text-xl font-bold text-slate-900 block leading-none">VitaNexo</span>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-clinical-600">Ecosistema Clínico</span>
             </div>
           </div>
 
           <!-- Form Header -->
           <header class="mb-6">
             <span class="text-[11px] font-bold tracking-widest text-clinical-600 uppercase mb-1 block">
-              Bienvenido de nuevo
+              Acceso al portal
             </span>
             <h2 class="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              Inicia sesión en MediCitas
+              Ingresa a VitaNexo
             </h2>
             <p class="text-slate-500 text-sm mt-1.5">
-              Ingresa con tu usuario institucional o número de documento asignado.
+              Autentícate con tu nombre de usuario o documento de identidad registrado.
             </p>
           </header>
 
@@ -143,7 +142,7 @@
                   type="text"
                   required
                   autocomplete="username"
-                  placeholder="Ej. 1107414985 o admin.medicitas"
+                  placeholder="Ej. 1107414985 o demo.admin"
                   class="input-clinical pl-10"
                 />
               </div>
@@ -221,7 +220,7 @@
               class="w-full mt-2 py-3 px-4 rounded-xl bg-gradient-to-r from-sapphire-600 via-clinical-600 to-violet-600 hover:from-sapphire-700 hover:via-clinical-700 hover:to-violet-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-glow-sapphire hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 group active:scale-[0.99]"
             >
               <Loader2 v-if="cargando" class="w-4 h-4 animate-spin" aria-hidden="true" />
-              <span>{{ cargando ? 'Verificando credenciales...' : 'Ingresar al portal' }}</span>
+              <span>{{ cargando ? 'Validando acceso...' : 'Entrar al sistema' }}</span>
               <ArrowRight
                 v-if="!cargando"
                 class="w-4 h-4 transform group-hover:translate-x-1 transition duration-150"
@@ -234,7 +233,7 @@
         <!-- Compliance & Security Assurance Footer -->
         <footer class="pt-6 mt-6 border-t border-slate-100 flex items-center justify-center gap-2 text-[11px] text-slate-400 text-center">
           <ShieldCheck class="w-4 h-4 text-clinical-600 shrink-0" aria-hidden="true" />
-          <span>Acceso clínico cifrado de extremo a extremo • Cumplimiento HIPAA &amp; Ley Estatutaria de Salud</span>
+          <span>Conexión clínica protegida • Estándares de privacidad y confidencialidad médica</span>
         </footer>
       </section>
     </main>
@@ -245,7 +244,6 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import {
-  HeartPulse,
   Zap,
   Calendar,
   FileText,
@@ -263,8 +261,9 @@ import api from '../services/api'
 import { setSession, defaultRouteForRole } from '../services/state'
 import AlertBanner from '../components/AlertBanner.vue'
 import DemoRolePicker from '../components/DemoRolePicker.vue'
+import BrandLogo from '../components/BrandLogo.vue'
 
-const REMEMBER_KEY = 'medicitas_remember_ident'
+const REMEMBER_KEY = 'vitanexo_remember_ident'
 
 const router = useRouter()
 const mostrarAccesosDemo = import.meta.env.DEV

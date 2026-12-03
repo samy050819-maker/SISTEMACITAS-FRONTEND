@@ -5,7 +5,7 @@
       <div>
         <div class="flex items-center gap-2 mb-1.5 flex-wrap">
           <span class="px-2.5 py-0.5 rounded-full bg-sapphire-50 text-sapphire-700 border border-sapphire-200/70 text-[11px] font-bold uppercase tracking-wider">
-            {{ esPaciente ? 'Portal de Salud' : 'Módulo de Farmacia' }}
+            {{ esPaciente ? 'Portal de Salud' : (esFarmaceutico ? 'Módulo de Dispensación' : 'Módulo de Farmacia') }}
           </span>
           <span class="text-slate-300">•</span>
           <span class="text-xs font-medium text-slate-500 flex items-center gap-1.5">
@@ -14,12 +14,14 @@
           </span>
         </div>
         <h1 class="font-heading text-2xl font-bold text-slate-900 tracking-tight">
-          {{ esPaciente ? 'Mis recetas médicas' : 'Farmacia, dispensación e inventario' }}
+          {{ esPaciente ? 'Mis recetas médicas' : (esFarmaceutico ? 'Dispensación de medicamentos' : 'Farmacia, dispensación e inventario') }}
         </h1>
         <p class="text-sm text-slate-500 mt-1">
           {{ esPaciente
             ? 'Consulta tus fórmulas médicas y verifica el estado de entrega en farmacia.'
-            : 'Gestiona la dispensación ágil de recetas médicas, despacho seguro y monitoreo de alertas de stock crítico.' }}
+            : (esFarmaceutico
+              ? 'Gestiona la entrega total o parcial de fórmulas y el seguimiento de recetas médicas.'
+              : 'Gestiona la dispensación ágil de recetas médicas, despacho seguro y monitoreo de alertas de stock crítico.') }}
         </p>
       </div>
 
@@ -32,11 +34,11 @@
           class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200/90 text-slate-700 hover:text-sapphire-700 hover:bg-sapphire-50/50 shadow-card transition-all duration-150 active:scale-95 text-xs font-semibold"
         >
           <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': cargando }" aria-hidden="true" />
-          <span>{{ esPaciente ? 'Actualizar' : 'Actualizar inventario' }}</span>
+          <span>{{ esPaciente ? 'Actualizar' : (esFarmaceutico ? 'Actualizar recetas' : 'Actualizar inventario') }}</span>
         </button>
 
         <button
-          v-if="!esPaciente"
+          v-if="!esPaciente && !esFarmaceutico"
           type="button"
           @click="abrirRestockToolbar"
           class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-sapphire-700 to-sapphire-600 hover:from-sapphire-800 hover:to-sapphire-700 text-white shadow-sm shadow-sapphire-800/25 transition-all duration-150 active:scale-95 text-xs font-semibold"
@@ -159,9 +161,9 @@
 
     <!-- Pharmacist / Admin View (Exact Stitch Model) -->
     <template v-else>
-      <!-- Priority Banner: Stock Crítico -->
+      <!-- Priority Banner: Stock Crítico (Admin - solo mientras existan medicamentos bajo mínimo) -->
       <div
-        v-if="alertasStock.length > 0 || medicamentosCriticos.length > 0"
+        v-if="!esFarmaceutico && medicamentosCriticos.length > 0"
         class="relative overflow-hidden rounded-2xl bg-amber-50/80 border border-amber-200/80 p-5 shadow-card"
       >
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -171,21 +173,18 @@
             </div>
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <h2 class="text-sm text-amber-950 font-bold">Alertas recientes de stock mínimo</h2>
+                <h2 class="text-sm text-amber-950 font-bold">Alertas activas de stock mínimo</h2>
                 <span class="px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900 text-[11px] font-bold tabular-nums">
                   {{ medicamentosCriticos.length }} alertas críticas
                 </span>
               </div>
               <p class="text-xs text-amber-900/90 mt-1">
                 <span class="font-bold text-rose-700">URGENTE:</span>
-                {{ alertasStock[0]?.detalles || `${medicamentosCriticos.length} medicamentos alcanzaron el umbral mínimo de inventario.` }}
+                {{ alertaStockPrincipal }}
               </p>
             </div>
           </div>
           <div class="flex items-center gap-3 shrink-0 self-end md:self-center">
-            <span v-if="alertasStock[0]?.fechaHora" class="text-xs text-amber-800/80 hidden sm:inline font-mono tabular-nums">
-              {{ alertasStock[0].fechaHora }}
-            </span>
             <button
               type="button"
               @click="abrirRestock(medicamentosCriticos[0] || medicamentos[0])"
@@ -197,8 +196,8 @@
         </div>
       </div>
 
-      <!-- Bento Stats Strip (4 Cards) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Bento Stats Strip -->
+      <div :class="esFarmaceutico ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'" class="grid gap-4">
         <div class="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-card flex items-center justify-between">
           <div>
             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Recetas pendientes</p>
@@ -229,7 +228,7 @@
           </div>
         </div>
 
-        <div class="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-card flex items-center justify-between">
+        <div v-if="!esFarmaceutico" class="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-card flex items-center justify-between">
           <div>
             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Stock global</p>
             <p class="font-heading text-2xl text-slate-900 font-bold mt-1 tabular-nums">
@@ -244,7 +243,7 @@
           </div>
         </div>
 
-        <div class="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-card flex items-center justify-between">
+        <div v-if="!esFarmaceutico" class="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-card flex items-center justify-between">
           <div>
             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Catálogo activo</p>
             <p class="font-heading text-2xl text-slate-900 font-bold mt-1 tabular-nums">
@@ -256,6 +255,21 @@
           </div>
           <div class="w-11 h-11 rounded-xl bg-clinical-50 border border-clinical-100 flex items-center justify-center text-clinical-600">
             <Pill class="w-5 h-5" aria-hidden="true" />
+          </div>
+        </div>
+
+        <div v-if="esFarmaceutico" class="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-card flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Recetas completadas</p>
+            <p class="font-heading text-2xl text-slate-900 font-bold mt-1 tabular-nums">
+              {{ contarPorTab('COMPLETADAS') }} <span class="text-xs text-slate-500 font-normal">ítems</span>
+            </p>
+            <span class="text-xs font-medium text-emerald-700 flex items-center gap-1 mt-1">
+              <CheckCircle2 class="w-3.5 h-3.5" aria-hidden="true" /> Entregadas
+            </span>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700">
+            <CheckCircle2 class="w-5 h-5" aria-hidden="true" />
           </div>
         </div>
       </div>
@@ -376,8 +390,8 @@
             </form>
           </div>
 
-          <!-- Quick Critical Stock Card -->
-          <div class="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-card">
+          <!-- Quick Critical Stock Card (solo Admin; Farmacéutico usa Medicamentos e Inventario) -->
+          <div v-if="!esFarmaceutico" class="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-card">
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-sm font-bold text-slate-900">Reposición prioritaria</h3>
               <AlertTriangle class="w-4 h-4 text-amber-600" aria-hidden="true" />
@@ -551,8 +565,8 @@
             </div>
           </div>
 
-          <!-- Inventory Card -->
-          <div class="rounded-2xl bg-white border border-slate-200/80 shadow-card overflow-hidden">
+          <!-- Inventory Card (solo Admin; Farmacéutico usa Medicamentos e Inventario) -->
+          <div v-if="!esFarmaceutico" class="rounded-2xl bg-white border border-slate-200/80 shadow-card overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-200/80 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 class="font-heading font-bold text-slate-900 text-sm">Inventario de farmacia</h2>
@@ -787,6 +801,7 @@ const TABS_RECETAS = [
 
 const esPaciente = computed(() => userRole.value === 'PACIENTE')
 const esAdmin = computed(() => userRole.value === 'ADMINISTRADOR')
+const esFarmaceutico = computed(() => userRole.value === 'FARMACEUTICO')
 
 const recetas = ref([])
 const medicamentos = ref([])
@@ -822,6 +837,12 @@ const medicamentosCriticos = computed(() =>
     .filter((m) => m.bajoStock || Number(m.stockDisponible) < Number(m.stockMinimo))
     .sort((a, b) => Number(a.stockDisponible) - Number(b.stockDisponible))
 )
+
+const alertaStockPrincipal = computed(() => {
+  const med = medicamentosCriticos.value[0]
+  if (!med) return ''
+  return `${med.nombre} alcanzó el stock mínimo. Quedan ${med.stockDisponible} unidades (Mínimo: ${med.stockMinimo}).`
+})
 
 const recetasPendientesCount = computed(() =>
   recetas.value.filter((r) => r.idEstadoReceta === 601 || r.idEstadoReceta === 602).length
@@ -920,15 +941,16 @@ async function cargarDatos() {
     if (esPaciente.value) {
       const res = await api.get('/farmacia/mis-recetas')
       recetas.value = res.data || []
+    } else if (esFarmaceutico.value) {
+      const resRec = await api.get('/farmacia/recetas', { params: { estado: 'ALL' } })
+      recetas.value = resRec.data || []
     } else {
-      const [resRec, resMed, resAlert] = await Promise.all([
+      const [resRec, resMed] = await Promise.all([
         api.get('/farmacia/recetas', { params: { estado: 'ALL' } }),
-        api.get('/farmacia/medicamentos'),
-        api.get('/auditoria/alertas-stock')
+        api.get('/farmacia/medicamentos')
       ])
       recetas.value = resRec.data || []
       medicamentos.value = resMed.data || []
-      alertasStock.value = resAlert.data || []
     }
   } catch (err) {
     handleError(err, 'Error al cargar datos de farmacia')

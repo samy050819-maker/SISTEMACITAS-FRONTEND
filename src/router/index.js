@@ -8,6 +8,7 @@ import GestionCitasView from '../views/GestionCitasView.vue'
 import AgendasView from '../views/AgendasView.vue'
 import HistoriaClinicaView from '../views/HistoriaClinicaView.vue'
 import FarmaciaView from '../views/FarmaciaView.vue'
+import FarmaciaInventarioView from '../views/FarmaciaInventarioView.vue'
 import ReportesView from '../views/ReportesView.vue'
 import DashboardView from '../views/DashboardView.vue'
 import AuditoriaView from '../views/AuditoriaView.vue'
@@ -46,6 +47,12 @@ const routes = [
     name: 'farmacia',
     component: FarmaciaView,
     meta: { roles: ['FARMACEUTICO', 'ADMINISTRADOR', 'PACIENTE'] }
+  },
+  {
+    path: '/inventario',
+    name: 'inventario',
+    component: FarmaciaInventarioView,
+    meta: { roles: ['FARMACEUTICO'] }
   },
   {
     path: '/dashboard',

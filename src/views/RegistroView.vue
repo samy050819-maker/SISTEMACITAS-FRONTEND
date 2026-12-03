@@ -13,9 +13,9 @@
 
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-sapphire-700 via-sapphire-600 to-clinical-600 text-white flex items-center justify-center shadow-sm">
-            <HeartPulse class="w-4 h-4" :stroke-width="2" aria-hidden="true" />
+            <BrandLogo class="w-5 h-5" />
           </div>
-          <span class="font-heading font-bold text-sm text-slate-900">MediCitas</span>
+          <span class="font-heading font-bold text-sm text-slate-900">VitaNexo</span>
         </div>
       </div>
 
@@ -27,7 +27,7 @@
               Registro de pacientes
             </span>
             <h1 class="font-heading text-2xl font-extrabold text-slate-900 mt-0.5 tracking-tight">
-              Crea tu cuenta en MediCitas
+              Crea tu cuenta en VitaNexo
             </h1>
             <p class="text-sm text-slate-500 mt-1">
               Completa tus datos para agendar citas y consultar tu historia clínica y recetas.
@@ -270,7 +270,6 @@ import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   ArrowLeft,
-  HeartPulse,
   IdCard,
   Mail,
   KeyRound,
@@ -278,6 +277,7 @@ import {
   EyeOff,
   Loader2
 } from 'lucide-vue-next'
+import BrandLogo from '../components/BrandLogo.vue'
 import api from '../services/api'
 import { setSession, defaultRouteForRole } from '../services/state'
 import AlertBanner from '../components/AlertBanner.vue'

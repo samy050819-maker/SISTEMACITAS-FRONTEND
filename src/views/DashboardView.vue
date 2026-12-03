@@ -449,7 +449,7 @@ const donutCanvas = ref(null)
 let donutChart = null
 
 const primerNombre = computed(() => {
-  const nombre = (currentUser.value?.nombreCompleto || 'equipo MediCitas').trim()
+  const nombre = (currentUser.value?.nombreCompleto || 'equipo VitaNexo').trim()
   return nombre.split(/\s+/)[0] || 'equipo'
 })
 

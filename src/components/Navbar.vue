@@ -26,14 +26,14 @@
             @click="mobileMenuOpen = false"
           >
             <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-sapphire-700 via-sapphire-600 to-clinical-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-sapphire-800/25">
-              <HeartPulse class="w-5 h-5" :stroke-width="2.2" aria-hidden="true" />
+              <BrandLogo class="w-6 h-6" />
             </div>
             <div v-show="!sidebarCollapsed" class="min-w-0">
               <span class="font-heading text-lg font-bold text-slate-900 block leading-none tracking-tight">
-                MediCitas
+                VitaNexo
               </span>
               <span class="text-[11px] text-sapphire-700/90 font-semibold uppercase tracking-wider block mt-1 truncate">
-                Gestión Clínica
+                Ecosistema Clínico
               </span>
             </div>
           </RouterLink>
@@ -173,7 +173,7 @@
             </h2>
             <span class="hidden sm:inline text-slate-300">/</span>
             <span class="hidden sm:inline text-slate-500 font-normal truncate">
-              Portal MediCitas
+              Portal VitaNexo
             </span>
           </div>
         </div>
@@ -304,7 +304,7 @@
 
       <footer class="bg-white border-t border-slate-200/80 py-3.5 px-6 text-xs text-slate-500">
         <div class="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-          <p>MediCitas &copy; 2026 — Gestión Clínica Integral</p>
+          <p>VitaNexo &copy; 2026 — Ecosistema Clínico Integral</p>
           <p class="text-[11px] text-slate-400">Sesión protegida · Oracle PL/SQL</p>
         </div>
       </footer>
@@ -323,13 +323,13 @@
 import { ref, reactive, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import {
-  HeartPulse,
   LayoutDashboard,
   CalendarPlus,
   ClipboardList,
   CalendarDays,
   Stethoscope,
   Pill,
+  Package,
   BarChart3,
   ShieldCheck,
   Users,
@@ -342,6 +342,7 @@ import {
   Bell,
   RefreshCw
 } from 'lucide-vue-next'
+import BrandLogo from './BrandLogo.vue'
 import api from '../services/api'
 import {
   isAuthenticated,
@@ -355,7 +356,7 @@ const router = useRouter()
 const route = useRoute()
 
 const mobileMenuOpen = ref(false)
-const sidebarCollapsed = ref(localStorage.getItem('medicitas_sidebar_collapsed') === 'true')
+const sidebarCollapsed = ref(localStorage.getItem('vitanexo_sidebar_collapsed') === 'true')
 const globalSearch = ref('')
 const globalSearchInput = ref(null)
 
@@ -371,7 +372,7 @@ const notifSummary = reactive({
 
 function toggleCollapse() {
   sidebarCollapsed.value = !sidebarCollapsed.value
-  localStorage.setItem('medicitas_sidebar_collapsed', String(sidebarCollapsed.value))
+  localStorage.setItem('vitanexo_sidebar_collapsed', String(sidebarCollapsed.value))
 }
 
 const homeRoute = computed(() => defaultRouteForRole(userRole.value))
@@ -413,6 +414,10 @@ function toggleNotifications() {
 
 function navegarNotificacion(n) {
   notifOpen.value = false
+  if (userRole.value === 'FARMACEUTICO' && n?.tipo === 'STOCK_CRITICO') {
+    router.push('/inventario')
+    return
+  }
   if (n?.rutaDestino) {
     router.push(n.rutaDestino)
   }
@@ -519,11 +524,20 @@ const navGroups = computed(() => {
         {
           to: '/farmacia',
           icon: Pill,
-          label: isPaciente.value ? 'Mis recetas' : 'Farmacia',
-          title: isPaciente.value ? 'Mis recetas' : 'Farmacia y stock',
-          badgeText: !isPaciente.value ? stockBadge : null,
+          label: isPaciente.value ? 'Mis recetas' : (role === 'FARMACEUTICO' ? 'Dispensación' : 'Farmacia'),
+          title: isPaciente.value ? 'Mis recetas' : (role === 'FARMACEUTICO' ? 'Dispensación de medicamentos' : 'Farmacia y stock'),
+          badgeText: role === 'ADMINISTRADOR' ? stockBadge : null,
           badgeClass: 'bg-rose-100 text-rose-700',
           roles: ['FARMACEUTICO', 'ADMINISTRADOR', 'PACIENTE']
+        },
+        {
+          to: '/inventario',
+          icon: Package,
+          label: 'Medicamentos e Inventario',
+          title: 'Medicamentos e Inventario',
+          badgeText: stockBadge,
+          badgeClass: 'bg-rose-100 text-rose-700',
+          roles: ['FARMACEUTICO']
         }
       ]
     },
@@ -596,9 +610,9 @@ const rolShortLabel = computed(() => {
 
 const userInitials = computed(() => {
   const name = (currentUser.value?.nombreCompleto || '').trim()
-  if (!name) return 'MC'
+  if (!name) return 'VN'
   const parts = name.split(/\s+/).slice(0, 2)
-  return parts.map((p) => p[0]?.toUpperCase() || '').join('') || 'MC'
+  return parts.map((p) => p[0]?.toUpperCase() || '').join('') || 'VN'
 })
 
 function logout() {

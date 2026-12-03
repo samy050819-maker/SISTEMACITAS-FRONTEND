@@ -66,18 +66,31 @@
                   · Doc. {{ currentUser.numeroDocumento }}
                 </span>
               </div>
-              <select
-                v-else
-                id="agendar-paciente"
-                v-model="form.idPaciente"
-                required
-                class="input-clinical"
-              >
-                <option value="" disabled>-- Seleccione un paciente --</option>
-                <option v-for="pac in pacientes" :key="pac.idPaciente" :value="pac.idPaciente">
-                  {{ pac.nombreCompleto }} (Doc: {{ pac.documento || pac.idPaciente }})
-                </option>
-              </select>
+              <div v-else class="space-y-2">
+                <div class="relative">
+                  <Search class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                  <input
+                    v-model="busquedaPaciente"
+                    type="text"
+                    aria-label="Buscar paciente por nombre, documento, correo o teléfono"
+                    placeholder="Buscar por nombre, documento, correo, teléfono o ID..."
+                    class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-sapphire-600 focus:outline-none"
+                  />
+                </div>
+                <select
+                  id="agendar-paciente"
+                  v-model="form.idPaciente"
+                  required
+                  class="input-clinical"
+                >
+                  <option value="" disabled>
+                    {{ pacientesFiltrados.length ? '-- Seleccione un paciente --' : '-- Sin coincidencias --' }}
+                  </option>
+                  <option v-for="pac in pacientesFiltrados" :key="pac.idPaciente" :value="pac.idPaciente">
+                    {{ pac.nombreCompleto }} (Doc: {{ pac.documento || pac.idPaciente }})
+                  </option>
+                </select>
+              </div>
             </div>
 
             <div>
@@ -85,16 +98,28 @@
                 2. Especialidad
                 <span class="font-normal text-slate-400">(opcional)</span>
               </label>
-              <select
-                id="agendar-especialidad"
-                v-model="filtroEspecialidad"
-                class="input-clinical"
-              >
-                <option value="">Todas las especialidades</option>
-                <option v-for="esp in especialidadesDisponibles" :key="esp" :value="esp">
-                  {{ esp }}
-                </option>
-              </select>
+              <div class="space-y-2">
+                <div class="relative">
+                  <Search class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                  <input
+                    v-model="busquedaEspecialidad"
+                    type="text"
+                    aria-label="Buscar especialidad"
+                    placeholder="Buscar especialidad por nombre o descripción..."
+                    class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-sapphire-600 focus:outline-none"
+                  />
+                </div>
+                <select
+                  id="agendar-especialidad"
+                  v-model="filtroEspecialidad"
+                  class="input-clinical"
+                >
+                  <option value="">Todas las especialidades</option>
+                  <option v-for="esp in especialidadesFiltradas" :key="esp" :value="esp">
+                    {{ esp }}
+                  </option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -104,18 +129,32 @@
               <label for="agendar-medico" class="label-clinical">
                 3. Médico tratante <span class="text-rose-600">*</span>
               </label>
-              <select
-                id="agendar-medico"
-                v-model="form.idMedico"
-                required
-                @change="consultarHorarios"
-                class="input-clinical"
-              >
-                <option value="" disabled>-- Seleccione un médico --</option>
-                <option v-for="med in medicosFiltrados" :key="med.idMedico" :value="med.idMedico">
-                  Dr(a). {{ med.nombreCompleto }} — {{ med.especialidad }}
-                </option>
-              </select>
+              <div class="space-y-2">
+                <div class="relative">
+                  <Search class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                  <input
+                    v-model="busquedaMedico"
+                    type="text"
+                    aria-label="Buscar médico por nombre, especialidad, usuario, correo o teléfono"
+                    placeholder="Buscar médico por nombre, especialidad, correo, usuario..."
+                    class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-sapphire-600 focus:outline-none"
+                  />
+                </div>
+                <select
+                  id="agendar-medico"
+                  v-model="form.idMedico"
+                  required
+                  @change="consultarHorarios"
+                  class="input-clinical"
+                >
+                  <option value="" disabled>
+                    {{ medicosFiltrados.length ? '-- Seleccione un médico --' : '-- Sin médicos disponibles --' }}
+                  </option>
+                  <option v-for="med in medicosFiltrados" :key="med.idMedico" :value="med.idMedico">
+                    Dr(a). {{ med.nombreCompleto }} — {{ med.especialidad }}
+                  </option>
+                </select>
+              </div>
             </div>
 
             <div>
@@ -138,7 +177,7 @@
             <div class="flex items-center justify-between gap-2 mb-3">
               <div>
                 <span class="label-clinical mb-0">
-                  5. Franja horaria disponible (60 min) <span class="text-rose-600">*</span>
+                  5. Franja horaria disponible (90 min) <span class="text-rose-600">*</span>
                 </span>
                 <p class="text-xs text-slate-500 mt-0.5">
                   Haz clic sobre un horario para seleccionarlo.
@@ -325,7 +364,8 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import {
   CalendarPlus,
   ClipboardList,
@@ -336,17 +376,23 @@ import {
   Check,
   AlertTriangle,
   Loader2,
-  ShieldCheck
+  ShieldCheck,
+  Search
 } from 'lucide-vue-next'
 import api from '../services/api'
 import { currentUser, userRole } from '../services/state'
 import AlertBanner from '../components/AlertBanner.vue'
 
+const route = useRoute()
 const esPaciente = computed(() => userRole.value === 'PACIENTE')
 
 const pacientes = ref([])
 const medicos = ref([])
+const especialidadesCatalogo = ref([])
 const filtroEspecialidad = ref('')
+const busquedaPaciente = ref('')
+const busquedaEspecialidad = ref('')
+const busquedaMedico = ref('')
 const horariosDisponibles = ref([])
 const horarioSeleccionado = ref(null)
 const cargandoHorarios = ref(false)
@@ -366,14 +412,85 @@ const alert = reactive({
   oracleCode: null
 })
 
+const pacientesFiltrados = computed(() => {
+  const q = busquedaPaciente.value.trim().toLowerCase()
+  if (!q) return pacientes.value
+  return pacientes.value.filter(
+    (p) =>
+      (p.nombreCompleto && p.nombreCompleto.toLowerCase().includes(q)) ||
+      (p.documento && p.documento.toLowerCase().includes(q)) ||
+      (p.correo && p.correo.toLowerCase().includes(q)) ||
+      (p.telefono && p.telefono.toLowerCase().includes(q)) ||
+      String(p.idPaciente).includes(q)
+  )
+})
+
 const especialidadesDisponibles = computed(() => {
   const set = new Set(medicos.value.map((m) => m.especialidad).filter(Boolean))
   return Array.from(set).sort()
 })
 
+const especialidadesFiltradas = computed(() => {
+  const q = busquedaEspecialidad.value.trim().toLowerCase()
+  if (!q) return especialidadesDisponibles.value
+  return especialidadesDisponibles.value.filter((nombre) => {
+    if (nombre.toLowerCase().includes(q)) return true
+    const cat = especialidadesCatalogo.value.find((e) => e.nombre === nombre)
+    return Boolean(
+      cat &&
+      ((cat.descripcion && cat.descripcion.toLowerCase().includes(q)) ||
+        String(cat.idEspecialidad).includes(q))
+    )
+  })
+})
+
 const medicosFiltrados = computed(() => {
-  if (!filtroEspecialidad.value) return medicos.value
-  return medicos.value.filter((m) => m.especialidad === filtroEspecialidad.value)
+  let list = medicos.value
+  if (filtroEspecialidad.value) {
+    list = list.filter((m) => m.especialidad === filtroEspecialidad.value)
+  }
+  const q = busquedaMedico.value.trim().toLowerCase()
+  if (!q) return list
+  return list.filter(
+    (m) =>
+      (m.nombreCompleto && m.nombreCompleto.toLowerCase().includes(q)) ||
+      (m.especialidad && m.especialidad.toLowerCase().includes(q)) ||
+      (m.usuario && m.usuario.toLowerCase().includes(q)) ||
+      (m.correo && m.correo.toLowerCase().includes(q)) ||
+      (m.telefono && m.telefono.toLowerCase().includes(q)) ||
+      String(m.idMedico).includes(q)
+  )
+})
+
+function aplicarPrefillDesdeQuery() {
+  if (!esPaciente.value && route.query.idPaciente) {
+    const idNum = Number(route.query.idPaciente)
+    if (!Number.isNaN(idNum) && pacientes.value.some((p) => p.idPaciente === idNum)) {
+      form.idPaciente = idNum
+    }
+  }
+  if (route.query.especialidad) {
+    const esp = String(route.query.especialidad)
+    if (especialidadesDisponibles.value.includes(esp)) {
+      filtroEspecialidad.value = esp
+    }
+  }
+}
+
+watch(
+  () => route.query,
+  () => {
+    aplicarPrefillDesdeQuery()
+  },
+  { deep: true }
+)
+
+watch(filtroEspecialidad, () => {
+  if (form.idMedico && !medicosFiltrados.value.some((m) => String(m.idMedico) === String(form.idMedico))) {
+    form.idMedico = ''
+    horarioSeleccionado.value = null
+    horariosDisponibles.value = []
+  }
 })
 
 const medicoSeleccionado = computed(() =>
@@ -397,18 +514,20 @@ function isSelectedSlot(horario) {
 
 onMounted(async () => {
   try {
-    const reqs = [api.get('/medicos')]
+    const reqs = [api.get('/medicos'), api.get('/medicos/especialidades')]
     if (!esPaciente.value) {
       reqs.push(api.get('/pacientes'))
     }
-    const [resMed, resPac] = await Promise.all(reqs)
+    const [resMed, resEsp, resPac] = await Promise.all(reqs)
     medicos.value = resMed.data || []
+    especialidadesCatalogo.value = resEsp.data || []
     if (resPac) {
       pacientes.value = resPac.data || []
     }
     if (esPaciente.value && currentUser.value?.idPerfil) {
       form.idPaciente = currentUser.value.idPerfil
     }
+    aplicarPrefillDesdeQuery()
   } catch (err) {
     showAlert('error', 'Error de conexión', err.response?.data?.mensaje || 'No se pudieron cargar los datos iniciales.')
   }
@@ -473,6 +592,10 @@ function handleError(err, defaultTitle) {
 
 function limpiarFormulario() {
   if (!esPaciente.value) form.idPaciente = ''
+  filtroEspecialidad.value = ''
+  busquedaPaciente.value = ''
+  busquedaEspecialidad.value = ''
+  busquedaMedico.value = ''
   form.idMedico = ''
   horarioSeleccionado.value = null
   horariosDisponibles.value = []
